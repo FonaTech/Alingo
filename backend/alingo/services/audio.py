@@ -3,6 +3,7 @@ from __future__ import annotations
 import asyncio
 import io
 import json
+import re
 import shutil
 import tempfile
 import wave
@@ -34,6 +35,9 @@ def wav_to_pcm(data: bytes) -> tuple[bytes, int]:
 
 
 class AudioService:
+    def __init__(self) -> None:
+        self._system_voices: dict[str, str] | None = None
+
     async def worker_status(self) -> dict:
         try:
             async with httpx.AsyncClient(timeout=1.5) as client:
@@ -167,9 +171,9 @@ class AudioService:
                 "-of",
                 str(output_path),
                 "-np",
+                "-l",
+                language.split("-", 1)[0],
             ]
-            if language != "auto":
-                command.extend(["-l", language.split("-")[0]])
             process = await asyncio.create_subprocess_exec(
                 *command, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE
             )
@@ -300,10 +304,41 @@ class AudioService:
                 )
             return float(payload.get("score", 0))
 
+    async def _system_voice(self, language: str) -> str | None:
+        code = language.casefold().replace("_", "-")
+        if code == "zh":
+            return "Tingting"
+        if code in {"auto", "en"}:
+            return "Samantha"
+        if self._system_voices is None:
+            process = await asyncio.create_subprocess_exec(
+                "say", "-v", "?", stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.DEVNULL
+            )
+            output, _ = await process.communicate()
+            voices: dict[str, str] = {}
+            for line in output.decode(errors="replace").splitlines():
+                match = re.match(r"^(.+?)\s+([a-zA-Z]{2,3}(?:_[a-zA-Z0-9]+)+)\s+#", line)
+                if match:
+                    name, locale = match.groups()
+                    voices.setdefault(locale.casefold().replace("_", "-"), name)
+            self._system_voices = voices
+        if code == "yue":
+            code = "zh-hk"
+        base = code.split("-", 1)[0]
+        preferred = self._system_voices.get(code) or self._system_voices.get(f"{base}-{base}")
+        if preferred:
+            return preferred
+        return next(
+            (name for tag, name in self._system_voices.items() if tag.startswith(base + "-")), None
+        )
+
     async def _macos_say(self, text: str, language: str) -> tuple[bytes, int]:
         if not shutil.which("say") or not shutil.which("ffmpeg"):
             raise RuntimeError("No local TTS backend is available")
-        voice = "Tingting" if language.startswith("zh") or language == "auto" else "Samantha"
+        if language == "auto" and re.search(r"[\u3400-\u9fff]", text):
+            language = "zh"
+        voice = await self._system_voice(language)
+        voice_args = ["-v", voice] if voice else []
         settings = get_settings()
         with tempfile.TemporaryDirectory(dir=settings.data_dir / "tmp") as directory:
             aiff = Path(directory) / "speech.aiff"
@@ -311,7 +346,7 @@ class AudioService:
             source = Path(directory) / "speech.txt"
             source.write_text(text, encoding="utf-8")
             say = await asyncio.create_subprocess_exec(
-                "say", "-v", voice, "-o", str(aiff), "-f", str(source)
+                "say", *voice_args, "-o", str(aiff), "-f", str(source)
             )
             if await say.wait():
                 say = await asyncio.create_subprocess_exec(

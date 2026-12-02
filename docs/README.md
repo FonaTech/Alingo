@@ -1,16 +1,17 @@
 # Alingo technical documentation
 
-Alingo combines audio capture, on-device speech processing and a local language model. Each stage keeps its own decision boundary. Acoustic prediction can start speech recognition early. A semantic planner decides who should speak next once recognition returns.
+[Project README](../README.md#documentation) · [简体中文目录](zh-CN/README.md)
 
-| Document | Contents |
-| --- | --- |
-| [Installation and operation](INSTALL.md) | First install, model profiles, startup, upgrades and HTTPS |
-| [Architecture](ARCHITECTURE.md) | Process boundaries, WebSocket events and server data flow |
-| [Voice turns](TURN_TAKING.md) | Resampling, acoustics, endpoint score, semantic decisions and latency |
-| [Meetings](MEETINGS.md) | Segmentation, overlap, voiceprints, import and retrieval |
-| [Evaluation](EVALUATION.md) | Measured figures, denominators and reproduction |
-| [Model inventory](../models/manifest.json) | Model revisions and installation profile |
-| [Third-party notices](../THIRD_PARTY_NOTICES.md) | Licenses and attribution |
-| [Release preparation](RELEASE.md) | Local build, archive and GitHub release checklist |
+Alingo combines browser audio capture, local speech models, and a conversation model. Acoustic prediction can start speech recognition early. A semantic planner then decides who should speak next.
 
-[English quick start](../README.md) · [中文快速开始](../README.zh-CN.md)
+| English documentation | Contents | 中文 |
+| --- | --- | --- |
+| [Installation and operation](INSTALL.md) | Setup profiles, interface and speech languages, HTTPS, and upgrades | [安装与运维](zh-CN/INSTALL.md) |
+| [Runtime architecture](ARCHITECTURE.md) | Processes, WebSocket events, and data flow | [运行架构](zh-CN/ARCHITECTURE.md) |
+| [Voice turns](TURN_TAKING.md) | Acoustic features, fusion formula, semantic decisions, and latency | [语音回合](zh-CN/TURN_TAKING.md) |
+| [Meeting capture](MEETINGS.md) | Diarization, overlapping speech, voiceprints, uploads, and retrieval | [会议分流](zh-CN/MEETINGS.md) |
+| [Evaluation and reproduction](EVALUATION.md) | Experiments, scoring, latency measurements, and the evaluation figure | [实验与复现](zh-CN/EVALUATION.md) |
+| [Models and training](MODELS.md) | Model profiles, pinned training data, and reproduction commands | [模型卡](zh-CN/README.md#模型卡) |
+| [Release preparation](RELEASE.md) | Local build, archive, and GitHub release checklist | [发布准备](zh-CN/RELEASE.md) |
+
+[Model manifest](../models/manifest.json) · [Third-party notices](../THIRD_PARTY_NOTICES.md)

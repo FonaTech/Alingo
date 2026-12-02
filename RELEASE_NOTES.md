@@ -1,26 +1,21 @@
-# Alingo v0.1.0
+# Alingo v0.1.1
 
-Alingo's first public release targets Apple silicon Macs. First-time setup builds the web app and downloads public model weights, including the default Ollama model. Start with the [installation guide](docs/INSTALL.md).
+## Languages
 
-## Highlights
+- The interface supports English and Simplified Chinese in browsers on macOS, Linux, and Windows. It defaults to the language reported by the browser and falls back to English. Save a fixed language under **Settings → Account**.
+- Conversation language is independent of the interface. The bundled multilingual Whisper checkpoint offers 99 language options and automatic detection.
+- The assistant uses the selected or recognized language to guide spoken replies. The macOS route now selects an installed voice that matches the requested language when available.
+- The [multilingual room demo](README.md) shows English, French, and Spanish transcribed in the same meeting, with action items summarized in English.
 
-- Hybrid rooms combine shared microphones and individually signed-in devices. Each device can tag its capture location.
-- Speaker segmentation follows back-to-back turns. The full installer adds three-output separation for overlapping speech.
-- Voice turns are classified before storage or response. The assistant discards non-speech artifacts, records human discussion, and uses preceding turns to understand short replies.
-- Audio and video imports run as background jobs. Completed transcripts include speaker labels and can support questions or action-item summaries.
-- Technical documentation covers the acoustic features, model equations, room retrieval and evaluation.
+## Documentation
 
-## Upgrading
+- The English technical documents are primary, with paired Simplified Chinese pages under [docs/zh-CN](docs/zh-CN/README.md). The [README documentation directory](README.md#documentation) links directly to each topic.
+- The [endpoint fusion formula](docs/TURN_TAKING.md#fusion-score-and-speculative-asr) now uses supported math commands. The same equation appears in both language editions.
 
-Back up the existing installation's data directory. Stop Alingo, place the release in a new directory, and move or point that copy to the existing data directory. The backend checks the SQLite schema and creates a backup when a schema migration is required. [Upgrade procedure](docs/INSTALL.md#upgrade)
+## Upgrade
 
-## Known limits
-
-- This installer is tested on Apple silicon macOS. Client browsers can run on other systems when they can reach the server over trusted HTTPS.
-- A shared microphone can miss quiet speakers. Four-speaker mixtures remained partially unresolved in the documented tests.
-- Imported media uses its first audio track. Language and transcription quality depend on the selected audio models.
-- Third-party model weights and generated acoustic artifacts retain their upstream terms. [Third-party notices](THIRD_PARTY_NOTICES.md)
+Keep a backup of the current data directory, then follow the [upgrade steps](docs/INSTALL.md#upgrade) in the new source directory. Existing accounts can change their interface language after sign-in. [Third-party notices](THIRD_PARTY_NOTICES.md)
 
 ## 中文摘要
 
-本版支持混合收音、按人上传转写，以及根据会议原话整理待办。首次安装会按配置下载模型。请在 Apple 芯片 Mac 上按[中文快速开始](README.zh-CN.md)安装，随后从会话设置选择收音方式。
+新增英文和简体中文界面。macOS、Linux 和 Windows 浏览器默认跟随首选语言，检测失败或暂无翻译时用英语。对话语言单独设置，支持 Whisper 多语种识别及自动检测。英文是主文档，中文作为配套版本。README 新增直达目录，并修复了两种语言文档中的公式渲染问题。

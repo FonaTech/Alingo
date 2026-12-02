@@ -25,6 +25,7 @@ async def test_bootstrap_login_and_private_session(client, monkeypatch):
     )
     assert response.status_code == 201, response.text
     assert response.json()["role"] == "admin"
+    assert response.json()["locale"] == "system"
     assert response.json()["pipeline_models"] == {}
     assert client.cookies.get("alingo_session")
 
@@ -42,6 +43,22 @@ async def test_bootstrap_login_and_private_session(client, monkeypatch):
     response = await client.patch("/api/v1/auth/me", json={"memory_mode": "confirm"})
     assert response.status_code == 200
     assert response.json()["memory_mode"] == "confirm"
+    assert response.json()["locale"] == "system"
+
+    english = (await client.post("/api/v1/voices/challenge")).json()["phrase"]
+    assert english.isascii()
+    system_chinese = await client.post(
+        "/api/v1/voices/challenge", headers={"Accept-Language": "zh-TW,zh;q=0.8"}
+    )
+    assert not system_chinese.json()["phrase"].isascii()
+    updated = await client.patch("/api/v1/auth/me", json={"locale": "zh-CN"})
+    assert updated.status_code == 200
+    assert updated.json()["locale"] == "zh-CN"
+    assert updated.json()["memory_mode"] == "confirm"
+    assert (await client.get("/api/v1/auth/me")).json()["locale"] == "zh-CN"
+    chinese = (await client.post("/api/v1/voices/challenge")).json()["phrase"]
+    assert not chinese.isascii()
+    assert (await client.patch("/api/v1/auth/me", json={"locale": "es"})).status_code == 422
 
     response = await client.post(
         "/api/v1/sessions",
@@ -98,9 +115,11 @@ async def test_invited_user_is_isolated(client, monkeypatch):
             "password": "a-secure-member-password",
             "invite_token": token,
             "default_model": "tiny",
+            "locale": "zh-CN",
         },
     )
     assert registered.status_code == 201, registered.text
+    assert registered.json()["locale"] == "zh-CN"
     denied = await client.get(f"/api/v1/sessions/{private_id}")
     assert denied.status_code == 403
 

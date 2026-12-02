@@ -47,28 +47,108 @@ CORE_LANGUAGES = {
     "tr",
     "zh",
 }
+# whisper-server returns full language names in verbose JSON.
 LANGUAGE_ALIASES = {
+    "afrikaans": "af",
+    "albanian": "sq",
+    "amharic": "am",
     "arabic": "ar",
+    "armenian": "hy",
+    "assamese": "as",
+    "azerbaijani": "az",
+    "bashkir": "ba",
+    "basque": "eu",
+    "belarusian": "be",
+    "bengali": "bn",
+    "bosnian": "bs",
+    "breton": "br",
+    "bulgarian": "bg",
+    "cantonese": "yue",
+    "catalan": "ca",
     "chinese": "zh",
+    "croatian": "hr",
+    "czech": "cs",
     "danish": "da",
     "dutch": "nl",
     "english": "en",
+    "estonian": "et",
+    "faroese": "fo",
     "finnish": "fi",
     "french": "fr",
+    "galician": "gl",
+    "georgian": "ka",
     "german": "de",
     "greek": "el",
+    "gujarati": "gu",
+    "haitian creole": "ht",
+    "hausa": "ha",
+    "hawaiian": "haw",
     "hebrew": "he",
     "hindi": "hi",
+    "hungarian": "hu",
+    "icelandic": "is",
+    "indonesian": "id",
     "italian": "it",
     "japanese": "ja",
+    "javanese": "jw",
+    "kannada": "kn",
+    "kazakh": "kk",
+    "khmer": "km",
     "korean": "ko",
+    "lao": "lo",
+    "latin": "la",
+    "latvian": "lv",
+    "lingala": "ln",
+    "lithuanian": "lt",
+    "luxembourgish": "lb",
+    "macedonian": "mk",
+    "malagasy": "mg",
+    "malay": "ms",
+    "malayalam": "ml",
+    "maltese": "mt",
+    "maori": "mi",
+    "marathi": "mr",
+    "mongolian": "mn",
+    "myanmar": "my",
+    "nepali": "ne",
     "norwegian": "no",
+    "nynorsk": "nn",
+    "occitan": "oc",
+    "pashto": "ps",
+    "persian": "fa",
     "polish": "pl",
     "portuguese": "pt",
+    "punjabi": "pa",
+    "romanian": "ro",
     "russian": "ru",
+    "sanskrit": "sa",
+    "serbian": "sr",
+    "shona": "sn",
+    "sindhi": "sd",
+    "sinhala": "si",
+    "slovak": "sk",
+    "slovenian": "sl",
+    "somali": "so",
     "spanish": "es",
+    "sundanese": "su",
+    "swahili": "sw",
     "swedish": "sv",
+    "tagalog": "tl",
+    "tajik": "tg",
+    "tamil": "ta",
+    "tatar": "tt",
+    "telugu": "te",
+    "thai": "th",
+    "tibetan": "bo",
     "turkish": "tr",
+    "turkmen": "tk",
+    "ukrainian": "uk",
+    "urdu": "ur",
+    "uzbek": "uz",
+    "vietnamese": "vi",
+    "welsh": "cy",
+    "yiddish": "yi",
+    "yoruba": "yo",
 }
 
 settings = get_settings()
@@ -278,8 +358,9 @@ async def _transcribe_whisper(raw: bytes, language: str, model_id: str) -> dict:
         and await _server_reachable()
     ):
         data = {
-            "response_format": "json",
-            "language": language.split("-")[0] if language != "auto" else "auto",
+            "response_format": "verbose_json",
+            "no_language_probabilities": "true",
+            "language": language.split("-", 1)[0],
             "temperature": "0.0",
         }
         async with httpx.AsyncClient(timeout=120) as client:
@@ -308,9 +389,9 @@ async def _transcribe_whisper(raw: bytes, language: str, model_id: str) -> dict:
                 "-of",
                 str(output),
                 "-np",
+                "-l",
+                language.split("-", 1)[0],
             ]
-            if language != "auto":
-                command.extend(["-l", language.split("-")[0]])
             process = await asyncio.create_subprocess_exec(
                 *command,
                 stdout=asyncio.subprocess.DEVNULL,
@@ -353,7 +434,8 @@ async def _transcribe_mlx(raw: bytes, language: str, model_id: str) -> dict:
         detected = getattr(result, "language", language)
         if isinstance(detected, list):
             detected = detected[0] if detected else language
-        detected = LANGUAGE_ALIASES.get(str(detected).casefold(), str(detected))
+        detected = str(detected or language)
+        detected = LANGUAGE_ALIASES.get(detected.casefold(), detected)
         return {
             "text": str(getattr(result, "text", result)).strip(),
             "language": str(detected),
@@ -401,6 +483,14 @@ async def transcribe(
             results = await asyncio.gather(*jobs, return_exceptions=True)
             candidates = [item for item in results if isinstance(item, dict) and item.get("text")]
             if candidates:
+                if language == "auto":
+                    detected = next(
+                        (item["language"] for item in candidates if item["language"] != "auto"),
+                        "auto",
+                    )
+                    for item in candidates:
+                        if item["language"] == "auto":
+                            item["language"] = detected
                 primary = candidates[0]
                 return {
                     **primary,

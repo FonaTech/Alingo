@@ -35,6 +35,7 @@ ROOT_FILES = (
     "frontend/tsconfig.node.json",
     "frontend/vite.config.ts",
     "docs/assets/alingo-room.png",
+    "docs/assets/alingo-room-en.png",
     "backend/alingo/services/smart-turn-v3.2-cpu.onnx",
     "backend/alingo/services/smart-turn-LICENSE.txt",
     "backend/alingo/services/turn_endpoint_model.json",

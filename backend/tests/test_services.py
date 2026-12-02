@@ -8,6 +8,7 @@ from unittest.mock import AsyncMock
 
 import numpy as np
 import pytest
+from alingo import audio_worker
 from alingo.models import SessionKind
 from alingo.realtime import RealtimeConnection, RealtimeManager
 from alingo.services.audio import pcm_to_wav, wav_to_pcm
@@ -40,6 +41,31 @@ def test_pcm_wav_roundtrip():
     restored, sample_rate = wav_to_pcm(pcm_to_wav(pcm, 16000))
     assert restored == pcm
     assert sample_rate == 16000
+
+
+async def test_whisper_server_preserves_detected_language(monkeypatch, tmp_path):
+    model = tmp_path / "whisper.bin"
+    monkeypatch.setattr(
+        audio_worker,
+        "get_settings",
+        lambda: SimpleNamespace(whisper_model=model, whisper_server_url="http://127.0.0.1:8772"),
+    )
+    monkeypatch.setattr(audio_worker, "_server_reachable", AsyncMock(return_value=True))
+    response = SimpleNamespace(
+        raise_for_status=lambda: None,
+        json=lambda: {"text": "Rozpocznijmy spotkanie.", "language": "polish"},
+    )
+    post = AsyncMock(return_value=response)
+    client = AsyncMock()
+    client.__aenter__.return_value.post = post
+    monkeypatch.setattr(audio_worker.httpx, "AsyncClient", lambda **_: client)
+
+    result = await audio_worker._transcribe_whisper(b"audio", "auto", str(model))
+
+    assert result["language"] == "pl"
+    assert result["text"] == "Rozpocznijmy spotkanie."
+    assert post.call_args.kwargs["data"]["response_format"] == "verbose_json"
+    assert post.call_args.kwargs["data"]["no_language_probabilities"] == "true"
 
 
 def test_docx_extraction():
@@ -108,11 +134,12 @@ def test_agent_questions_keep_short_user_answers(confidence):
         assert (plan.action, plan.reason) == ("respond", "answer_to_agent")
 
 
-def test_room_discussion_is_recorded_and_acoustic_endpoint_can_end_private_wait():
+@pytest.mark.parametrize("next_turn_owner", ("agent", "other_participant", "group"))
+def test_room_discussion_is_recorded_and_acoustic_endpoint_can_end_private_wait(next_turn_owner):
     payload = {
         "addressee": "group",
         "utterance_state": "complete",
-        "next_turn_owner": "agent",
+        "next_turn_owner": next_turn_owner,
         "decision_confidence": 0.99,
     }
     plan = RealtimeManager._parse_turn_plan(payload, continuation_timeout=False, private=False)

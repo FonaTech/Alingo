@@ -1,36 +1,44 @@
-# 安装与运维
+# Installation and operation
 
-按 [快速开始](../README.zh-CN.md#快速开始) 安装 Apple 芯片 Mac 所需的工具。将解压后的目录保留在固定位置。安装脚本会创建 Python 环境并构建网页，服务运行时会使用这两个目录。
+[Documentation](README.md) · [简体中文](zh-CN/INSTALL.md)
 
-## 首次安装
+Install the prerequisites for an Apple silicon Mac in the [quick start](../README.md#quick-start). Keep the unpacked installation in a stable directory. The startup scripts use the Python environments and web build generated there.
+
+## First installation
 
 ```sh
 bash scripts/bootstrap-macos.sh
 bash scripts/start-local.sh
 ```
 
-默认 `--full` 安装 Whisper、Qwen3、辅助转写、神经语音合成和语义检索模型，并自动把三路重叠分离权重转换为 ONNX。`--core` 使用原生 macOS 语音，仍提供 Whisper、Qwen3、共享麦克风声纹和双路分离。需要恢复下载时重复运行原命令。固定的单文件下载会先做 SHA-256 校验。Hugging Face 多文件快照按固定提交下载，必需文件齐备后写入完成标记。Ollama 将语言模型放在它自己的缓存目录。[模型清单](../models/manifest.json)
+The default `--full` profile installs Whisper, Qwen3, a second speech recognizer, neural voices, and semantic search models. It converts the three-output speech separator to ONNX on your Mac. The `--core` profile uses macOS voices and includes Whisper, Qwen3, room voiceprints, and two-output separation. Rerun the same command to retry an interrupted download. The installer checks SHA-256 for pinned single-file downloads and marks Hugging Face snapshots ready once the required files are present. Ollama stores its weights in a separate cache. [Model inventory](../models/manifest.json)
 
-安装完成后，打开 [本机网页](http://127.0.0.1:8870/) 创建管理员账号。首次设置要求密码长度至少十位。每个会场至少选一支共享麦克风。个人成员用独立账号登录后选择个人设备。想从轻量版升级到完整版时，先停止服务，再用默认安装命令完成下载。
+Open [the local app](http://127.0.0.1:8870/) and create the first administrator account with a password of at least ten characters. In a hybrid room, select **Shared microphone** for a microphone used by multiple people. Each participant using a separate device can sign in and select **Personal device**. To add the full models after installing core, stop the services and rerun the installer with the default profile.
 
-## 数据路径与日志
+## Interface and speech languages
 
-| 内容 | 默认位置 |
+The interface supports English and Simplified Chinese in browsers on macOS, Linux, and Windows. **Use system language** is the default and follows the preferred language reported by the browser. A missing or unsupported language uses English on first open. Choose a fixed language during setup or under **Settings → Account → Interface language**. Account preferences are saved across sign-ins. The Mac installation requirements apply to the host running the backend.
+
+**Conversation language** is a separate setting. Choose **Detect automatically** for speech in different languages, or select a language supported by the multilingual Whisper model. The selected language guides recognition and replies. Automatic spoken replies use the language detected for the turn. Voice availability depends on the synthesis model or the voices installed on macOS. [Voice turns](TURN_TAKING.md) · [Model inventory](../models/manifest.json)
+
+## Data paths and logs
+
+| Item | Default location |
 | --- | --- |
-| 数据库、加密音频、模型缓存 | `data/`，可导出 `ALINGO_DATA_DIR` 另设目录 |
-| Ollama 权重 | Ollama 的 `OLLAMA_MODELS` 目录 |
-| API 日志 | `tmux capture-pane -pt alingo-api -S -80` |
-| 音频工作进程日志 | `tmux capture-pane -pt alingo-audio -S -80` |
-| 运行状态 | `bash scripts/local-status.sh` |
+| Database, encrypted audio, and model caches | `data/`. Export `ALINGO_DATA_DIR` to use another directory. |
+| Ollama model weights | Ollama's `OLLAMA_MODELS` directory |
+| API logs | `tmux capture-pane -pt alingo-api -S -80` |
+| Audio worker logs | `tmux capture-pane -pt alingo-audio -S -80` |
+| Service status | `bash scripts/local-status.sh` |
 
-`bash scripts/stop-local.sh` 停止 API 和音频工作进程。Ollama 可以继续供其他本地应用使用。如果是安装脚本启动的 Ollama，日志位于 `alingo-ollama` 的 tmux 会话。模型拉取后，默认服务可以在本机离线处理推理。选用远程模型供应商时，授权范围内的上下文会发送到该供应商。
+`bash scripts/stop-local.sh` stops the API and audio worker. Ollama can continue serving other programs. If the installer started Ollama, its logs are in the `alingo-ollama` tmux session. Once the models are available, local inference can run offline. When a remote model provider is selected, it receives the context authorized for that session.
 
-### Other devices
+## Other devices
 
-浏览器麦克风需要可信的安全上下文。主机本机可使用回环地址。其他设备应通过同一个可达域名和可信 HTTPS 证书访问。反向代理只需转发到 API 的回环端口 `8870`，并支持 WebSocket。默认的 [Caddy 配置](../Caddyfile) 展示了内部证书部署。
+Browsers require a secure context for microphone access. The host browser can use the loopback address. Other devices should connect through a common hostname with trusted HTTPS. Use a reverse proxy that supports WebSocket and forwards to the loopback API on port `8870`. The [Caddy example](../Caddyfile) uses an internal certificate authority.
 
-复制 [.env.example](../.env.example) 为 `.env` 后，将 `ALINGO_ALLOWED_ORIGINS` 加入客户端实际访问的 HTTPS 地址，再设 `ALINGO_COOKIE_SECURE=true`。通过受信任的 HTTPS 地址后登录。保持音频工作进程、Whisper 和 Ollama 的内部端口在回环地址上。使用 Caddy 内部 CA 时，每台参与设备需要信任该 CA。
+Copy [.env.example](../.env.example) to `.env`, add the client HTTPS origin to `ALINGO_ALLOWED_ORIGINS`, and set `ALINGO_COOKIE_SECURE=true`. Sign in through the HTTPS address. Keep the audio worker, Whisper, and Ollama on loopback. With Caddy's internal certificate authority, every participating device needs to trust that authority.
 
-### Upgrade
+## Upgrade
 
-停止应用，备份整个 `data/` 目录。备份需要包括本机密钥或对应系统钥匙串条目。把新版本解压到独立目录，执行安装命令后，将原数据目录迁移或通过 `ALINGO_DATA_DIR` 指向原位置。用同一 macOS 用户启动，以便继续使用原有密钥。启动时会检查数据库版本，必要时生成迁移前备份。验证历史记录后再清理旧目录。
+Stop the services and back up `data/` along with the key material used to decrypt it. Unpack the new version in a separate directory and run setup there. Move the data directory or point the new installation to it through `ALINGO_DATA_DIR`. Use the same macOS user if the key is stored in Keychain. Startup checks the database version and creates a pre-migration backup when the schema changes. Check the transcripts and audio before removing the old directory.

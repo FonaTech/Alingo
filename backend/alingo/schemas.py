@@ -7,6 +7,8 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from .models import LibraryScope, MemoryMode, MemoryStatus, ProviderKind, SessionKind
 
+InterfaceLocale = Literal["system", "en", "zh-CN"]
+
 
 class ORMModel(BaseModel):
     model_config = ConfigDict(from_attributes=True)
@@ -24,6 +26,7 @@ class BootstrapRequest(BaseModel):
     display_name: str = Field(min_length=1, max_length=120)
     password: str = Field(min_length=10, max_length=200)
     default_model: str | None = None
+    locale: InterfaceLocale = "system"
 
 
 class LoginRequest(BaseModel):
@@ -53,7 +56,7 @@ class UserOut(ORMModel):
 
 class UserPreferences(BaseModel):
     display_name: str | None = Field(default=None, min_length=1, max_length=120)
-    locale: str | None = None
+    locale: InterfaceLocale = "system"
     memory_mode: MemoryMode | None = None
     default_provider_id: str | None = None
     default_model: str | None = None

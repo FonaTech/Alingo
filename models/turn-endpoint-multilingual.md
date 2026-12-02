@@ -16,7 +16,7 @@
 
 ## 后续应用与历次实验
 
-当前私聊和房间都会先评估候选语音的质量。会议发言通过判定后入档，再按发言对象和上下文决定是否开口。当前声纹方法结合 CAM++ 与 WeSpeaker。实时分段、重叠分离、语义检索和阈值见[说话人分离实现](../docs/MEETINGS.md)及[语义轮次](../docs/TURN_TAKING.md)。
+当前私聊和房间都会先评估候选语音的质量。会议发言通过判定后入档，再按发言对象和上下文决定是否开口。当前声纹方法结合 CAM++ 与 WeSpeaker。实时分段、重叠分离、语义检索和阈值见[说话人分离实现](../docs/zh-CN/MEETINGS.md)及[语义轮次](../docs/zh-CN/TURN_TAKING.md)。
 
 早期声纹校准使用冻结的 ECAPA-TDNN。ASCEND 训练、验证和测试分组分别有 18、3、2 位说话人，比较窗口为 1 秒或 2 秒。一次两位留出说话人的无静音拼接中，实际边界为 2.0 秒，预测为 2.2 秒。该结果使用当时的 ECAPA-TDNN 路线。[早期报告](room-speaker-evaluation.json) · [当前混合会议实验](meeting-hybrid-evaluation.json)
 

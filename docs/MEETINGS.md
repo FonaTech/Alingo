@@ -1,70 +1,74 @@
-# 多人会议与说话人分离
+# Meeting capture and speaker separation
 
-每条会议连接保留收音方式、地点和时间。个人设备用账号作为发言标签。共享麦克风先做说话人分段，再将声纹映射到房间内的发言者档案。同一房间的多个共享麦克风各自处理音轨。
+[Documentation](README.md) · [简体中文](zh-CN/MEETINGS.md)
+
+Each live connection tracks its capture mode, location, and timing. Personal devices label speech with the signed-in account. Shared microphones use acoustic segmentation and map voiceprints to speaker profiles within the room. Multiple shared microphones can feed the same room on separate tracks.
 
 ```mermaid
 flowchart TD
-    P["个人设备"] --> I["登录账号标签"]
-    M["共享麦克风 / 上传录音"] --> S["说话人分段"]
-    S --> Q{"发言重叠"}
-    Q -->|有| N["源分离 · 检查候选音轨"]
-    Q -->|无| C["提取声纹"]
+    P["Personal device"] --> I["Account label"]
+    M["Shared microphone or uploaded recording"] --> S["Speaker segmentation"]
+    S --> Q{"Overlapping speech"}
+    Q -->|Yes| N["Separate sources and check candidate tracks"]
+    Q -->|No| C["Extract voiceprints"]
     N --> C
-    C --> K["房间档案 / 未辨识标签"]
-    I --> A["转写与上下文判断"]
+    C --> K["Room speaker profile or unknown label"]
+    I --> A["Transcription and context analysis"]
     K --> A
-    A --> R[("带来源的会议记录")]
-    A --> G["实时回应 · 查询或整理待办"]
+    A --> R[("Attributed meeting transcript")]
+    A --> G["Live reply for questions or action items"]
     R --> G
 ```
 
-图 1　共享与个人收音汇总。上传任务只运行到会议记录，之后可在房间内提问。
+**Figure 1.** Personal and shared capture paths. Imports produce a transcript that users can query after the job completes.
 
-## 换人和重叠
+## Speaker changes and overlap
 
-Sherpa-ONNX 运行 Pyannote Segmentation 3.0。算法从有声区间保留同时活动的说话人。当相邻说话人紧接着发言时，优先使用声纹分段的边界。相同说话人的短间隔片段可以重新拼接。在实时房间，合并条件还检查连接的音轨标识和片段时间。[分段和拼接实现](../backend/alingo/services/meeting_diarization.py) · [房间接收实现](../backend/alingo/realtime.py)
+Sherpa-ONNX runs Pyannote Segmentation 3.0. Overlapping active speakers remain represented in the segmentation. For adjacent people who talk without a pause, the system uses the acoustic speaker boundary when available. Short gaps between segments from the same speaker can be bridged. Live stitching also checks the connection's track identifier and segment timing. [Diarization and stitching](../backend/alingo/services/meeting_diarization.py) · [Live room ingestion](../backend/alingo/realtime.py)
 
-单路录音 $x$ 可近似表示为多个说话源 $s_i$ 和噪声 $\epsilon$ 的叠加。
+A mono recording $x$ can be approximated as the sum of $K$ speech sources $s_i$ and noise $\epsilon$.
 
 $$
 x(t)=\sum_{i=1}^{K}s_i(t)+\epsilon(t).
 $$
 
-源分离在最长 4 秒的重叠窗口内运行。运行时先尝试三输出 Conv-TasNet（完整版），再按活动说话人数和候选证据使用 SepFormer 或保留低置信混音。设候选波形矩阵为 $S$，通过最小二乘估计每条音轨对原混音的贡献。
+Separation operates on overlapping windows up to 4 seconds long. The full profile tries a three-output Conv-TasNet model first. The number of active speakers and candidate evidence determine whether the system uses SepFormer or retains a low-confidence mixture. Given a matrix of candidate tracks $S$, least squares estimates each track's contribution:
 
 $$
 \hat a=\arg\min_a\lVert Sa-x\rVert_2^2,
-\qquad \left|\hat a_i\right|\lVert S_i\rVert_2\ge0.24\lVert x\rVert_2 .
+\qquad |\hat a_i|\lVert S_i\rVert_2\ge0.24\lVert x\rVert_2.
 $$
 
-通过门限的音轨可参与归属。残余尝试受计算时间和能量、相关性条件约束。实际能力受单路录音的可辨识性限制。四人样本中仍有一路混在其他人的音轨内。不同会场之间的回声和重复收音会增加难度。[分离实现](../backend/alingo/services/meeting_separation.py) · [对应实验](EVALUATION.md)
+Tracks that pass the threshold can be attributed. Residual separation attempts are limited by runtime, energy, and correlation checks. The ability to resolve sources depends on the single-channel recording. In the four-person tests, one source still overlapped a separated track. Echo and duplicate capture across rooms can make attribution harder. [Source separation](../backend/alingo/services/meeting_separation.py) · [Evaluation](EVALUATION.md)
 
-## 声纹和在线更新
+## Voiceprints and incremental updates
 
-CAM++ 生成 192 维单位向量 $u$，WeSpeaker 生成 256 维单位向量 $v$。增强签名按下式保留两段向量，可用 CAM++ 前缀匹配旧档案。
+CAM++ produces a 192-dimensional unit vector $u$. WeSpeaker produces a 256-dimensional unit vector $v$. The combined signature concatenates both parts. Its CAM++ prefix also supports matching older profiles.
 
 $$
 e=[\sqrt{0.65}\,u;\sqrt{0.35}\,v],\quad
-e_x^\mathsf{T}e_y=0.65\,u_x^\mathsf{T}u_y+0.35\,v_x^\mathsf{T}v_y .
+e_x^{\mathsf{T}}e_y=0.65\,u_x^{\mathsf{T}}u_y+0.35\,v_x^{\mathsf{T}}v_y.
 $$
 
-对已有中心 $c$ 和样本集合 $\mathcal E$，系统将 78% 的中心相似度与 22% 的最高样本相似度相加。
+For a profile centroid $c$ and examples $\mathcal{E}$, the score combines 78% centroid similarity and 22% maximum example similarity.
 
 $$
-S(e)=0.78\cos(e,c)+0.22\!\max_{q\in\mathcal E}\cos(e,q).
+S(e)=0.78\cos(e,c)+0.22\max_{q\in\mathcal{E}}\cos(e,q).
 $$
 
-应用同时检查最高分、次高分间隔和同一窗口的其他已分配说话人。达到学习门限后更新中心，并保留最多四份已加密的高置信样本。此步骤维护房间档案。相似度不足的声纹可显示为「未辨识发言者」。房主可核对显示名和角色。[档案匹配实现](../backend/alingo/services/room_transcript.py)
+The application checks the highest score, the gap to the runner-up, and other speakers already assigned in the same window. High-confidence matches update the centroid and can retain up to four encrypted examples. An uncertain speaker may remain unidentified. Owners can review a room speaker's display name and role. [Profile matching](../backend/alingo/services/room_transcript.py)
 
-## 上传、检索和行动项
+## Imports, retrieval, and action items
 
-上传任务把首条音轨解码为 16 kHz 单声道。默认接收 512 MiB 以内、音轨不超过两小时的媒体。后台按时间导入并保存来源、发言者和原文件时间偏移。保留音频时，加密存储对应分段。用户可下载整理后的转写，也可基于会议室记录提问。[异步导入](../backend/alingo/services/meeting_imports.py)
+An import decodes the first audio track into 16 kHz mono. The default limits are 512 MiB and two hours of audio. The background job stores speaker labels, source, and offsets in the original recording. When audio retention is enabled, the corresponding segments are encrypted. Users can download the transcript or ask questions in the room. [Asynchronous imports](../backend/alingo/services/meeting_imports.py)
 
-会议检索按发言正文、身份、角色和地点匹配词项。词项集合为查询 $Q$、正文 $T$、身份描述 $I$。加上短语与语义相似度后，符合条件的候选使用下式打分。
+Room retrieval matches terms in the transcript, speaker identity, role, and capture location. Let $Q$, $T$, and $I$ denote query, transcript, and identity term sets. Phrase bonuses and semantic similarity contribute to the candidate score.
 
 $$
-s=|Q\cap T|+2|Q\cap I|+3\mathbf1_{q\subset I}
-  +2\mathbf1_{q\subset T}+3\max(0,\cos(q,d)-0.65).
+s=|Q\cap T|+2|Q\cap I|+3\mathbf{1}_{q\subset I}
+  +2\mathbf{1}_{q\subset T}+3\max(0,\cos(q,d)-0.65).
 $$
 
-公式中的 $q\subset I$ 与 $q\subset T$ 表示完整查询字符串出现在对应文本内。语义项在限定时间内计算，超时时保留词项排序。回复上下文同时包含相关发言和近期发言，模型可据此填写事项、负责人和期限，缺失字段保留为未确认。[房间搜索](../backend/alingo/services/room_transcript.py) · [回复上下文](../backend/alingo/realtime.py)
+Here $q\subset I$ and $q\subset T$ indicate that the complete query appears in the corresponding text. If semantic scoring times out, lexical ranking remains available. [Room search](../backend/alingo/services/room_transcript.py)
+
+The reply model receives relevant and recent excerpts with source numbers, speaker labels, timestamps, and detected language codes. It resolves first-person references against the speaker label. The reply prompt asks the model to retain negation and uncertainty and to separate proposals from recorded decisions. [Reply context](../backend/alingo/realtime.py)

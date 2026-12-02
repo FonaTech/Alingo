@@ -93,7 +93,7 @@ class User(Base):
     password_hash: Mapped[str] = mapped_column(String(255))
     role: Mapped[UserRole] = mapped_column(Enum(UserRole), default=UserRole.MEMBER)
     memory_mode: Mapped[MemoryMode | None] = mapped_column(Enum(MemoryMode), nullable=True)
-    locale: Mapped[str] = mapped_column(String(20), default="zh-CN")
+    locale: Mapped[str] = mapped_column(String(20), default="system")
     default_provider_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
     default_model: Mapped[str | None] = mapped_column(String(255), nullable=True)
     pipeline_models: Mapped[dict] = mapped_column(JSON, default=dict)

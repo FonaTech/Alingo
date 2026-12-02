@@ -6,7 +6,7 @@ import ipaddress
 import secrets
 import tarfile
 import tempfile
-from datetime import timedelta
+from datetime import datetime, timedelta
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -107,12 +107,19 @@ from .services.rag import index_document, search_libraries
 from .services.room_transcript import search_room_transcript
 
 router = APIRouter(prefix="/api/v1")
-voice_challenges: dict[str, tuple[str, str, object]] = {}
-CONSENT_PHRASES = (
-    "我确认这是我本人的声音，并授权 Alingo 在我的账户中创建本地音色。",
-    "我自愿授权 Alingo 使用这段录音生成仅供我使用的本地语音。",
-    "这段声音属于我本人，我同意在 Alingo 中建立受保护的声音档案。",
-)
+voice_challenges: dict[str, tuple[str, str, datetime, str]] = {}
+CONSENT_PHRASES = {
+    "zh": (
+        "我确认这是我本人的声音，并授权 Alingo 在我的账户中创建本地音色。",
+        "我自愿授权 Alingo 使用这段录音生成仅供我使用的本地语音。",
+        "这段声音属于我本人，我同意在 Alingo 中建立受保护的声音档案。",
+    ),
+    "en": (
+        "I confirm this is my voice and authorize Alingo to create a local voice in my account.",
+        "I authorize Alingo to use this recording to generate a local voice for my own use.",
+        "This is my voice, and I consent to creating a protected voice profile in Alingo.",
+    ),
+}
 
 
 async def audit(
@@ -236,6 +243,7 @@ async def bootstrap(
         password_hash=hash_password(payload.password),
         role=UserRole.ADMIN,
         memory_mode=None,
+        locale=payload.locale,
         default_provider_id=provider.id,
         default_model=payload.default_model or recommended,
     )
@@ -390,6 +398,7 @@ async def register(
         username=payload.username.lower(),
         display_name=payload.display_name,
         password_hash=hash_password(payload.password),
+        locale=payload.locale,
         default_provider_id=provider.id,
         default_model=payload.default_model or recommended,
     )
@@ -1250,11 +1259,17 @@ async def knowledge_search(
 
 
 @router.post("/voices/challenge", response_model=VoiceChallenge)
-async def voice_challenge(user: User = Depends(get_current_user)) -> VoiceChallenge:
+async def voice_challenge(
+    request: Request, user: User = Depends(get_current_user)
+) -> VoiceChallenge:
     challenge_id = secrets.token_urlsafe(24)
-    phrase = secrets.choice(CONSENT_PHRASES)
+    locale = user.locale
+    if locale == "system":
+        locale = request.headers.get("accept-language", "").split(",", 1)[0].split(";", 1)[0]
+    language = "zh" if locale.strip().casefold().split("-", 1)[0] == "zh" else "en"
+    phrase = secrets.choice(CONSENT_PHRASES[language])
     expires = utcnow() + timedelta(minutes=10)
-    voice_challenges[challenge_id] = (user.id, phrase, expires)
+    voice_challenges[challenge_id] = (user.id, phrase, expires, language)
     return VoiceChallenge(challenge_id=challenge_id, phrase=phrase, expires_at=expires)
 
 
@@ -1286,7 +1301,7 @@ async def create_voice(
     challenge = voice_challenges.pop(challenge_id, None)
     if not challenge or challenge[0] != user.id or challenge[2] <= utcnow():
         raise HTTPException(status_code=400, detail="Invalid or expired consent challenge")
-    phrase = challenge[1]
+    _, phrase, _, consent_language = challenge
     reference_raw = await reference.read(20 * 1024 * 1024 + 1)
     consent_raw = await consent.read(20 * 1024 * 1024 + 1)
     if not reference_raw or not consent_raw:
@@ -1306,7 +1321,7 @@ async def create_voice(
                 asr_models.append(selection.id)
         speaker_selection = model_catalog_service.resolve_local_stage(user, "speaker_embedding")
         transcript, _detected = await audio_service.transcribe(
-            consent_pcm, "zh", model_ids=asr_models
+            consent_pcm, consent_language, model_ids=asr_models
         )
         verification_score = await audio_service.verify_speaker(
             reference_wav,

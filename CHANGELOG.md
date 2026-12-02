@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.1] — 2026-12-02
+
+- Added English and Simplified Chinese interface preferences, including localized voice-consent prompts.
+- Added language selection for the multilingual Whisper checkpoint and language-aware macOS playback.
+- Preserved detected language codes in Whisper transcription and grounded multilingual meeting summaries in speaker labels.
+- Made English the primary technical documentation and added linked Chinese editions and a README directory.
+- Rewrote the endpoint fusion formula using GitHub-compatible math.
+
 ## [0.1.0] — 2026-12-02
 
 ### Added
