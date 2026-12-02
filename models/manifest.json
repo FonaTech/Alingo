@@ -1,0 +1,221 @@
+{
+  "schema_version": 2,
+  "models": [
+    {
+      "id": "ggerganov/whisper.cpp:ggml-small-q5_1.bin",
+      "task": "streaming-asr",
+      "runtime": "whisper.cpp Metal",
+      "license": "MIT",
+      "source": "https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-small-q5_1.bin",
+      "revision": "5359861c739e955e79d9a303bcbc70fb988958b1",
+      "profiles": [
+        "core",
+        "full"
+      ],
+      "sha256": "ae85e4a935d7a567bd102fe55afc16bb595bdb618e11b2fc7591bc08120411bb"
+    },
+    {
+      "id": "qwen3:4b-instruct-2507-q8_0",
+      "task": "conversation-and-semantic-turn-planning",
+      "runtime": "Ollama",
+      "license": "Apache-2.0",
+      "profiles": [
+        "core",
+        "full"
+      ],
+      "source": "https://ollama.com/library/qwen3:4b-instruct-2507-q8_0"
+    },
+    {
+      "id": "pipecat-ai/smart-turn-v3",
+      "task": "acoustic-turn-prediction",
+      "runtime": "ONNX Runtime",
+      "revision": "f766f81d3cfdf7737ac64aad813d91bbfd56bf93",
+      "sha256": "2bb026316b14a660486a75b1733cd3fbab8c2fd0314dc9af7be49f8cca967e4f",
+      "license": "BSD-2-Clause",
+      "bundled": true,
+      "profiles": [
+        "core",
+        "full"
+      ],
+      "source": "https://huggingface.co/pipecat-ai/smart-turn-v3/tree/f766f81d3cfdf7737ac64aad813d91bbfd56bf93"
+    },
+    {
+      "id": "alingo-endpoint-heads",
+      "task": "acoustic-turn-prediction",
+      "runtime": "NumPy",
+      "license": "CC-BY-SA-4.0",
+      "bundled": true,
+      "profiles": [
+        "core",
+        "full"
+      ],
+      "source": "turn-endpoint-multilingual.md"
+    },
+    {
+      "id": "segmentation.int8.onnx",
+      "task": "speaker-segmentation",
+      "runtime": "ONNX Runtime",
+      "license": "MIT",
+      "sha256": "d582f4b4c6b48205de7e0643c57df0df5615a3c176189be3fc461e9d18827b5d",
+      "profiles": [
+        "core",
+        "full"
+      ],
+      "source": "https://github.com/k2-fsa/sherpa-onnx/releases/tag/speaker-segmentation-models"
+    },
+    {
+      "id": "campplus.onnx",
+      "task": "speaker-embedding",
+      "runtime": "ONNX Runtime",
+      "license": "Upstream notice",
+      "sha256": "53cab20ba8f2eb2f6e2d89ecc18e88ef3222169b61b4419cbc13666744a4574b",
+      "profiles": [
+        "core",
+        "full"
+      ],
+      "source": "https://github.com/k2-fsa/sherpa-onnx/releases/tag/speaker-recongition-models"
+    },
+    {
+      "id": "wespeaker-resnet34.onnx",
+      "task": "speaker-embedding",
+      "runtime": "ONNX Runtime",
+      "license": "Upstream notice",
+      "sha256": "f86cd6c509f331f0e20b07bd48d1b2eb7de54202643401c4e84695ac861a0e5a",
+      "profiles": [
+        "core",
+        "full"
+      ],
+      "source": "https://github.com/k2-fsa/sherpa-onnx/releases/tag/speaker-recongition-models"
+    },
+    {
+      "id": "sepformer-whamr16k.onnx",
+      "task": "two-output-source-separation",
+      "runtime": "ONNX Runtime",
+      "license": "Apache-2.0",
+      "sha256": "759a0326c99b6fc695bebb7ac9c8037c3d15d44ecf277c07d8d6edfb44db0084",
+      "profiles": [
+        "core",
+        "full"
+      ],
+      "source": "https://huggingface.co/codebucketsolutions/sepformer-whamr16k-onnx/tree/9e2bd8ea10824394f796a1a5229a0478dce3d119"
+    },
+    {
+      "id": "convtasnet-libri3mix.onnx",
+      "task": "three-output-source-separation",
+      "runtime": "ONNX Runtime",
+      "license": "CC-BY-SA; see upstream attribution and third-party notices",
+      "profiles": [
+        "full"
+      ],
+      "checkpoint_sha256": "d6d512bf70fde36d2bcce4fc9873d823f4db278b95fee7107862141d9eaf75a9",
+      "revision": "4d2ee438cee8cc31708770028ab2332287da4f01",
+      "source": "https://huggingface.co/JorisCos/ConvTasNet_Libri3Mix_sepclean_16k/tree/4d2ee438cee8cc31708770028ab2332287da4f01"
+    },
+    {
+      "id": "mlx-community/Qwen3-ASR-0.6B-8bit",
+      "task": "core-language-asr-refiner",
+      "runtime": "MLX-Audio",
+      "languages": [
+        "zh",
+        "yue",
+        "en",
+        "de",
+        "es",
+        "fr",
+        "it",
+        "pt",
+        "ru",
+        "ko",
+        "ja"
+      ],
+      "license": "Apache-2.0",
+      "revision": "89e96d92ba34aca20b3e29fb10cc284097d1219f",
+      "profiles": [
+        "full"
+      ],
+      "source": "https://huggingface.co/mlx-community/Qwen3-ASR-0.6B-8bit/tree/89e96d92ba34aca20b3e29fb10cc284097d1219f"
+    },
+    {
+      "id": "mlx-community/chatterbox-4bit",
+      "task": "expressive-core-language-voice-cloning-tts",
+      "runtime": "MLX-Audio",
+      "languages": [
+        "ar",
+        "da",
+        "de",
+        "el",
+        "en",
+        "es",
+        "fi",
+        "fr",
+        "he",
+        "hi",
+        "it",
+        "ja",
+        "ko",
+        "ms",
+        "nl",
+        "no",
+        "pl",
+        "pt",
+        "ru",
+        "sv",
+        "sw",
+        "tr",
+        "zh"
+      ],
+      "license": "Apache-2.0",
+      "quantization": "4-bit",
+      "revision": "f1d7b9696e1b6242e64eb8c4a823b6d1a50425a8",
+      "profiles": [
+        "full"
+      ],
+      "source": "https://huggingface.co/mlx-community/chatterbox-4bit/tree/f1d7b9696e1b6242e64eb8c4a823b6d1a50425a8"
+    },
+    {
+      "id": "mlx-community/S3TokenizerV2",
+      "task": "chatterbox-speech-tokenizer",
+      "runtime": "MLX-Audio",
+      "license": "See CosyVoice2-0.5B base model and third-party notices",
+      "revision": "e0c9886f0e1c35ae85b1f27277416fb19fc72bec",
+      "profiles": [
+        "full"
+      ],
+      "source": "https://huggingface.co/mlx-community/S3TokenizerV2/tree/e0c9886f0e1c35ae85b1f27277416fb19fc72bec"
+    },
+    {
+      "id": "mlx-community/OmniVoice-4bit",
+      "task": "multilingual-voice-cloning-tts",
+      "runtime": "OmniVoice MLX",
+      "license": "Apache-2.0",
+      "quantization": "4-bit",
+      "revision": "e568702be8aa470656cbaa27e33281b3e272b729",
+      "profiles": [
+        "full"
+      ],
+      "source": "https://huggingface.co/mlx-community/OmniVoice-4bit/tree/e568702be8aa470656cbaa27e33281b3e272b729"
+    },
+    {
+      "id": "intfloat/multilingual-e5-small",
+      "task": "rag-embedding",
+      "runtime": "sentence-transformers",
+      "license": "MIT",
+      "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+      "profiles": [
+        "full"
+      ],
+      "source": "https://huggingface.co/intfloat/multilingual-e5-small/tree/614241f622f53c4eeff9890bdc4f31cfecc418b3"
+    },
+    {
+      "id": "speechbrain/spkrec-ecapa-voxceleb",
+      "task": "voice-consent-verification-and-fallback-speaker-embedding",
+      "runtime": "PyTorch CPU",
+      "license": "Apache-2.0",
+      "revision": "0f99f2d0ebe89ac095bcc5903c4dd8f72b367286",
+      "profiles": [
+        "full"
+      ],
+      "source": "https://huggingface.co/speechbrain/spkrec-ecapa-voxceleb/tree/0f99f2d0ebe89ac095bcc5903c4dd8f72b367286"
+    }
+  ]
+}

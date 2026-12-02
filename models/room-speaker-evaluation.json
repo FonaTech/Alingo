@@ -1,0 +1,48 @@
+{
+  "method": "ECAPA-TDNN frozen, ASCEND speaker-disjoint thresholds, isolated clean 1 s change windows and 2 s identity windows",
+  "speaker_change_similarity": 0.242,
+  "identity_similarity": 0.376,
+  "partitions": {
+    "train": {
+      "voices": 18,
+      "clips": 72,
+      "change_same_pairs": 72,
+      "change_different_pairs": 2448,
+      "identity_same_pairs": 108,
+      "identity_different_pairs": 2448,
+      "change_cut_same_rate": 0.111,
+      "change_cut_different_rate": 0.944,
+      "identity_match_same_rate": 0.769,
+      "identity_match_different_rate": 0.03
+    },
+    "validation": {
+      "voices": 3,
+      "clips": 12,
+      "change_same_pairs": 12,
+      "change_different_pairs": 48,
+      "identity_same_pairs": 18,
+      "identity_different_pairs": 48,
+      "change_cut_same_rate": 0.083,
+      "change_cut_different_rate": 0.958,
+      "identity_match_same_rate": 1.0,
+      "identity_match_different_rate": 0.0
+    },
+    "test": {
+      "voices": 2,
+      "clips": 8,
+      "change_same_pairs": 8,
+      "change_different_pairs": 16,
+      "identity_same_pairs": 12,
+      "identity_different_pairs": 16,
+      "change_cut_same_rate": 0.25,
+      "change_cut_different_rate": 1.0,
+      "identity_match_same_rate": 0.75,
+      "identity_match_different_rate": 0.0
+    }
+  },
+  "spliced_speaker_test": {
+    "expected_boundary_ms": 2000,
+    "predicted_boundary_ms": 2200,
+    "speakers": 2
+  }
+}

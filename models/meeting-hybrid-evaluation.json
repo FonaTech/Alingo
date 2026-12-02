@@ -1,0 +1,294 @@
+{
+  "recorded_at": "2026-12-02",
+  "source": "https://huggingface.co/datasets/CAiRE/ASCEND/tree/8373177a94199e0dfb50c480f3cef49aae9a88b0",
+  "voice_signature": {
+    "method": "Paired cosine scores for CAM++ and a weighted combination of CAM++ and WeSpeaker. Each split uses distinct speakers, with four clips per speaker. No weights fitted to these clips.",
+    "metrics": {
+      "train": {
+        "campplus": {
+          "pairs_same": 108,
+          "pairs_different": 2448,
+          "auc": 0.9938,
+          "nearest_correct": 70,
+          "clips": 72,
+          "hardest_different_similarity": 0.744
+        },
+        "combined": {
+          "pairs_same": 108,
+          "pairs_different": 2448,
+          "auc": 0.9958,
+          "nearest_correct": 71,
+          "clips": 72,
+          "hardest_different_similarity": 0.741
+        }
+      },
+      "validation": {
+        "campplus": {
+          "pairs_same": 18,
+          "pairs_different": 48,
+          "auc": 1.0,
+          "nearest_correct": 12,
+          "clips": 12,
+          "hardest_different_similarity": 0.372
+        },
+        "combined": {
+          "pairs_same": 18,
+          "pairs_different": 48,
+          "auc": 1.0,
+          "nearest_correct": 12,
+          "clips": 12,
+          "hardest_different_similarity": 0.406
+        }
+      },
+      "test": {
+        "campplus": {
+          "pairs_same": 12,
+          "pairs_different": 16,
+          "auc": 0.9115,
+          "nearest_correct": 8,
+          "clips": 8,
+          "hardest_different_similarity": 0.239
+        },
+        "combined": {
+          "pairs_same": 12,
+          "pairs_different": 16,
+          "auc": 0.9375,
+          "nearest_correct": 8,
+          "clips": 8,
+          "hardest_different_similarity": 0.203
+        }
+      }
+    }
+  },
+  "overlap": {
+    "method": "Controlled additive mixtures of independent voice recordings. Each extracted group is associated with its strongest absolute waveform correlation, and a reference is counted once when the score reaches 0.5. Wall times cover offline diarization and separation; audio capture and transcription are excluded.",
+    "cases": [
+      {
+        "sources": 2,
+        "sample": 1,
+        "separated_groups": 3,
+        "distinct_reference_matches": 2,
+        "wall_seconds": 0.963,
+        "max_correlation_by_group": [
+          [
+            0.902,
+            0.086
+          ],
+          [
+            0.23,
+            0.84
+          ],
+          [
+            0.013,
+            0.786
+          ]
+        ]
+      },
+      {
+        "sources": 2,
+        "sample": 2,
+        "separated_groups": 2,
+        "distinct_reference_matches": 2,
+        "wall_seconds": 0.334,
+        "max_correlation_by_group": [
+          [
+            0.185,
+            0.908
+          ],
+          [
+            0.863,
+            0.209
+          ]
+        ]
+      },
+      {
+        "sources": 2,
+        "sample": 3,
+        "separated_groups": 2,
+        "distinct_reference_matches": 2,
+        "wall_seconds": 0.354,
+        "max_correlation_by_group": [
+          [
+            0.949,
+            0.074
+          ],
+          [
+            0.082,
+            0.937
+          ]
+        ]
+      },
+      {
+        "sources": 3,
+        "sample": 1,
+        "separated_groups": 3,
+        "distinct_reference_matches": 3,
+        "wall_seconds": 0.381,
+        "max_correlation_by_group": [
+          [
+            0.115,
+            0.891,
+            0.094
+          ],
+          [
+            0.037,
+            0.133,
+            0.905
+          ],
+          [
+            0.92,
+            0.102,
+            0.063
+          ]
+        ]
+      },
+      {
+        "sources": 3,
+        "sample": 2,
+        "separated_groups": 3,
+        "distinct_reference_matches": 3,
+        "wall_seconds": 0.433,
+        "max_correlation_by_group": [
+          [
+            0.136,
+            0.906,
+            0.07
+          ],
+          [
+            0.092,
+            0.058,
+            0.912
+          ],
+          [
+            0.879,
+            0.098,
+            0.085
+          ]
+        ]
+      },
+      {
+        "sources": 3,
+        "sample": 3,
+        "separated_groups": 3,
+        "distinct_reference_matches": 2,
+        "wall_seconds": 0.409,
+        "max_correlation_by_group": [
+          [
+            0.885,
+            0.158,
+            0.174
+          ],
+          [
+            0.095,
+            0.616,
+            0.561
+          ],
+          [
+            0.086,
+            0.511,
+            0.504
+          ]
+        ]
+      },
+      {
+        "sources": 4,
+        "sample": 1,
+        "separated_groups": 3,
+        "distinct_reference_matches": 3,
+        "wall_seconds": 2.359,
+        "max_correlation_by_group": [
+          [
+            0.567,
+            0.09,
+            0.073,
+            0.698
+          ],
+          [
+            0.176,
+            0.827,
+            0.1,
+            0.116
+          ],
+          [
+            0.085,
+            0.148,
+            0.846,
+            0.183
+          ]
+        ]
+      },
+      {
+        "sources": 4,
+        "sample": 2,
+        "separated_groups": 3,
+        "distinct_reference_matches": 3,
+        "wall_seconds": 2.679,
+        "max_correlation_by_group": [
+          [
+            0.069,
+            0.047,
+            0.523,
+            0.53
+          ],
+          [
+            0.633,
+            0.097,
+            0.221,
+            0.388
+          ],
+          [
+            0.173,
+            0.873,
+            0.09,
+            0.069
+          ]
+        ]
+      },
+      {
+        "sources": 4,
+        "sample": 3,
+        "separated_groups": 3,
+        "distinct_reference_matches": 3,
+        "wall_seconds": 2.354,
+        "max_correlation_by_group": [
+          [
+            0.692,
+            0.173,
+            0.118,
+            0.539
+          ],
+          [
+            0.105,
+            0.546,
+            0.534,
+            0.275
+          ],
+          [
+            0.135,
+            0.516,
+            0.535,
+            0.271
+          ]
+        ]
+      }
+    ],
+    "limitations": [
+      "Some two-speaker mixtures yield an extra group.",
+      "The four-speaker mixtures retained a mixture of two voices in an extracted group.",
+      "These small controlled samples do not establish performance with live room reverberation, microphone bleed, or all languages."
+    ]
+  },
+  "end_to_end": {
+    "realtime": {
+      "connection_count": 3,
+      "shared_mic_1": "Three concurrent voices produced three independent, named transcript entries.",
+      "shared_mic_2": "Two overlapping-free contiguous voices produced two names.",
+      "personal_device": "An independent audio stream kept the authenticated account label.",
+      "checks": [
+        "Updates delivered to room members",
+        "Searchable capture locations"
+      ]
+    },
+    "upload": "A three-voice mono recording produced three attributed segments with isolated audio retained."
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "corpus": {
+    "name": "AMI Meeting Corpus",
+    "license": "CC-BY-4.0",
+    "source": "https://groups.inf.ed.ac.uk/ami/",
+    "annotation_version": "1.6.2",
+    "annotation_download": "https://groups.inf.ed.ac.uk/ami/AMICorpusAnnotations/ami_public_manual_1.6.2.zip"
+  },
+  "measurement": "50 ms grid; manually annotated non-overlapping speech; optimal one-to-one speaker assignment per session; no boundary collar. Unassigned turns are not credited as speaker matches.",
+  "imports": {
+    "ES2002a": {
+      "duration_ms": 1272640,
+      "reference_speakers": 4,
+      "speaker_profiles": 3,
+      "turns": 127,
+      "scored_reference_speech_seconds": 717.7,
+      "transcript_speech_coverage": 0.939,
+      "correct_speaker_share_of_nonoverlap_reference": 0.8896,
+      "unknown_speaker_turns": 20,
+      "nonoverlap_diarization_error_rate": 0.2438,
+      "retrieval_hits": 15,
+      "media": "AMI ES2002a Mix-Headset.wav"
+    },
+    "ES2002c": {
+      "duration_ms": 2388480,
+      "reference_speakers": 4,
+      "speaker_profiles": 3,
+      "turns": 137,
+      "scored_reference_speech_seconds": 1814.95,
+      "transcript_speech_coverage": 0.9792,
+      "correct_speaker_share_of_nonoverlap_reference": 0.8382,
+      "unknown_speaker_turns": 25,
+      "nonoverlap_diarization_error_rate": 0.1839,
+      "retrieval_hits": 14,
+      "media": "AMI ES2002c Closeup1.avi remuxed with the matching Mix-Headset.wav"
+    }
+  },
+  "room_question": {
+    "completed": true,
+    "citations": 14,
+    "question": "Product and features discussed"
+  },
+  "live_replay": {
+    "input_seconds": 42,
+    "internal_capture_commits": 3,
+    "observed_transcript_updates": 3,
+    "distinct_transcript_message_ids_at_check": 2,
+    "demonstrated_continuation_update": true
+  }
+}

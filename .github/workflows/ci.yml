@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Backend tests
+        run: |
+          uv sync --locked --python 3.11 --extra test
+          uv run --locked --extra test pytest -q
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Frontend build and tests
+        run: |
+          npm install --global pnpm@11.18.0
+          pnpm --dir frontend install --frozen-lockfile
+          pnpm --dir frontend build
+          pnpm --dir frontend test
+      - name: Shell syntax
+        run: |
+          for script in scripts/*.sh; do
+            bash -n "$script"
+          done

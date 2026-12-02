@@ -1,0 +1,55 @@
+{
+  "clips": {
+    "train": 2627,
+    "test": 367,
+    "validation": 306
+  },
+  "label_counts": {
+    "train": {
+      "speaker_change": 188,
+      "same_speaker": 471,
+      "within_clip": 71
+    },
+    "validation": {
+      "same_speaker": 61,
+      "within_clip": 6,
+      "speaker_change": 29
+    },
+    "test": {
+      "same_speaker": 110,
+      "speaker_change": 46,
+      "within_clip": 15
+    }
+  },
+  "source": "https://huggingface.co/datasets/CAiRE/ASCEND/tree/8373177a94199e0dfb50c480f3cef49aae9a88b0",
+  "max_clips": 3300,
+  "validation": {
+    "speakers": 3,
+    "turn_ends": 29,
+    "continuations": 67,
+    "auc": 0.7226,
+    "ends_previewed": 6,
+    "resumptions_eligible_for_preview": 38,
+    "resumptions_previewed": 2,
+    "mean_head_start_ms_per_end": 82.8,
+    "max_head_start_ms": 400
+  },
+  "test": {
+    "speakers": 2,
+    "turn_ends": 46,
+    "continuations": 125,
+    "auc": 0.6722,
+    "ends_previewed": 11,
+    "resumptions_eligible_for_preview": 75,
+    "resumptions_previewed": 11,
+    "mean_head_start_ms_per_end": 95.7,
+    "max_head_start_ms": 400
+  },
+  "baseline_ms": 900,
+  "preview_ms": 500,
+  "preview_threshold": 0.63,
+  "local_inference_ms": {
+    "median": 0.42,
+    "p95": 0.486
+  }
+}
